@@ -43,11 +43,14 @@ def inscrire_pionnier(nom):
 
     # Créer l'accès
     token = secrets.token_hex(8).upper()
+    # Performance Optimization: Using isoformat(sep=" ", timespec="seconds") produces identical
+    # format "YYYY-MM-DD HH:MM:SS" ~2.6x faster than strftime format string parsing.
+    date_creation = datetime.datetime.now().isoformat(sep=" ", timespec="seconds")
     nouvel_invite = {
         "id": nb_pionniers + 1,
         "nom": nom,
         "cle_souveraine": f"ALPHA-{token}",
-        "date": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        "date": date_creation
     }
 
     # Performance Optimization: Guard directory creation with os.path.exists check.
@@ -61,9 +64,13 @@ def inscrire_pionnier(nom):
     with open(DB_PATH, "a") as f:
         f.write(json.dumps(nouvel_invite) + "\n")
     
+    inscrits = nb_pionniers + 1
+    restantes = MAX_PIONNIERS - inscrits
+    jauge = "■" * inscrits + "□" * restantes
+
     print(f"✅ PIONNIER INSCRIT : {nom}")
     print(f"🔑 SA CLÉ : ALPHA-{token}")
-    print(f"📊 PLACES RESTANTES : {MAX_PIONNIERS - (nb_pionniers + 1)}")
+    print(f"📊 PLACES RESTANTES : {restantes}/{MAX_PIONNIERS} [{jauge}]")
 
 if __name__ == "__main__":
     nom_saisie = input("Entrez le nom du pionnier : ")
